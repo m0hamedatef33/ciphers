@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0c1020">
+<link rel="icon" href="icon-192.png">
+<title>Classical Ciphers Lab</title>
+<style>
+:root{--a:#6ea8ff;--b:#b46bff;--c:#2ee6c5;--bg:#070a14;--card:rgba(255,255,255,.055);--bd:rgba(255,255,255,.12);--tx:#e8ecff;--mut:#8b94b8;--err:#ff5d7a;--ok:#2ee6a0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 700px at 15% -10%,#1b2a66 0,transparent 60%),radial-gradient(900px 600px at 100% 100%,#3a1670 0,transparent 55%),var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,sans-serif;display:flex}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+aside{position:relative;z-index:1;width:250px;min-height:100vh;padding:22px 14px;background:rgba(8,12,28,.6);backdrop-filter:blur(14px);border-right:1px solid var(--bd)}
+h1{margin:4px 8px 2px;font-size:26px;line-height:1.1;background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:slide 6s linear infinite}
+@keyframes slide{to{background-position:200% 0}}
+.sub{margin:0 8px 18px;color:var(--mut);font-size:12px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin:3px 0;border:1px solid transparent;border-radius:12px;background:none;color:var(--tx);font-size:14px;cursor:pointer;text-align:left;transition:.25s;font-family:inherit}
+.nav i{font-style:normal;width:24px;text-align:center;font-size:18px;color:var(--a)}
+.nav:hover{background:var(--card);transform:translateX(4px)}
+.nav.on{background:linear-gradient(90deg,rgba(110,168,255,.25),rgba(180,107,255,.2));border-color:var(--bd);box-shadow:0 0 22px rgba(110,168,255,.2)}
+main{position:relative;z-index:1;flex:1;padding:28px 34px;max-width:1000px;min-width:0}
+h2{margin:0;font-size:34px}
+.desc{color:var(--mut);margin:4px 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;backdrop-filter:blur(10px);margin-bottom:16px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+label{display:block;font-size:11px;letter-spacing:.14em;color:var(--mut);font-weight:700;margin:0 0 6px}
+input,textarea{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:12px 14px;font:15px Consolas,monospace;outline:none;transition:.2s}
+input:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(110,168,255,.2)}
+textarea{min-height:90px;resize:vertical}
+.hint{font-size:12px;color:var(--mut);margin:5px 0 12px}
+.seg{display:inline-flex;background:rgba(0,0,0,.35);border:1px solid var(--bd);border-radius:12px;padding:3px;margin-bottom:14px}
+.seg button{border:0;background:none;color:var(--mut);padding:8px 22px;border-radius:9px;cursor:pointer;font-size:14px;transition:.25s}
+.seg button.on{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;box-shadow:0 4px 16px rgba(110,168,255,.4)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 0}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 16px;border-radius:11px;cursor:pointer;font-size:14px;transition:.2s}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}
+.btn.p{border:0;font-weight:700;background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 6px 22px rgba(130,120,255,.45)}
+#st{margin-left:auto;font-size:13px}
+#out{min-height:60px;font:19px/1.7 Consolas,monospace;word-break:break-all;letter-spacing:.04em}
+#out span{display:inline-block;animation:pop .45s both}
+@keyframes pop{0%{opacity:0;transform:translateY(-14px) scale(.4) rotate(-20deg);color:var(--c)}100%{opacity:1;transform:none}}
+#viz{display:flex;justify-content:center;overflow:auto}
+#viz:empty{display:none}
+.grid5{display:grid;grid-template-columns:repeat(5,46px);gap:6px}
+.cell{height:46px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--bd);font:700 18px Consolas;transition:.3s}
+.cell.k{background:linear-gradient(135deg,rgba(110,168,255,.4),rgba(180,107,255,.4))}
+.cell.hl{background:var(--c);color:#04201a;transform:scale(1.15);box-shadow:0 0 20px var(--c)}
+.rail{font:700 15px Consolas;display:grid;gap:4px}
+.rail div{display:flex;gap:4px}
+.rail b{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(0,0,0,.25)}
+.rail b.f{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;animation:pop .5s both}
+.mono{font:14px Consolas;letter-spacing:.2em;text-align:center;line-height:2}
+.mono b{color:var(--c)}
+.info{border-left:3px solid var(--c)}
+.info h3{margin:0 0 10px;font-size:15px;letter-spacing:.08em;color:var(--c)}
+.info table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+.info td{padding:6px 8px;vertical-align:top;border-top:1px solid var(--bd)}
+.info td:first-child{width:150px;color:var(--mut);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.info .tag{display:inline-block;padding:1px 9px;border-radius:99px;background:linear-gradient(90deg,var(--a),var(--b));color:#fff;font-weight:700;font-size:12px;margin-right:6px}
+.info .dis{color:#ffc46b}
+@media(max-width:760px){body{flex-direction:column}aside{width:100%;min-height:0;display:flex;overflow-x:auto;padding:10px}h1,.sub{display:none}#nav{display:flex}.nav{white-space:nowrap;width:auto}main{padding:18px}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<aside><h1>Classical<br>Ciphers Lab</h1><p class="sub">9 ciphers · works offline</p><div id="nav"></div></aside>
+<main>
+<h2 id="ti"></h2><p class="desc" id="de"></p>
+<div class="seg"><button id="be" class="on">Encrypt</button><button id="bd">Decrypt</button></div>
+<div class="card">
+<label>KEY</label><input id="k" autocomplete="off" spellcheck="false">
+<div class="hint" id="h"></div>
+<label>TEXT</label><textarea id="t" spellcheck="false"></textarea>
+<div class="bar"><button class="btn p" id="go">Run (Ctrl+Enter)</button><button class="btn" id="ex">Example</button><button class="btn" id="cp">Copy</button><button class="btn" id="sw">Result → input</button><button class="btn" id="cl">Clear</button><span id="st"></span></div>
+</div>
+<div class="card"><label>RESULT</label><div id="out"></div></div>
+<div class="card info" id="info"></div>
+<div class="card" id="viz"></div>
+</main>
+<script>
+const A="ABCDEFGHIJKLMNOPQRSTUVWXYZ",L=t=>t.toUpperCase().replace(/[^A-Z]/g,""),mod=(a,n=26)=>((a%n)+n)%n;
+const sh=(t,f)=>{let i=0;return t.replace(/[A-Za-z]/g,c=>{const b=c<"a"?65:97;return String.fromCharCode(mod(c.charCodeAt(0)-b+f(i++))+b)})};
+const rnd=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return[...a].map(x=>A[x%26]).join("")};
+
+const caesar=(t,k,d)=>{const s=parseInt(k);if(isNaN(s))throw"Shift must be a number";return sh(t,()=>d*s)};
+
+const mono=(t,k,d)=>{k=k.toUpperCase();if(!/^[A-Z]{26}$/.test(k)||new Set(k).size!=26)throw"Key must be 26 unique letters";
+return t.replace(/[A-Za-z]/g,c=>{const u=c.toUpperCase(),r=d==1?k[A.indexOf(u)]:A[k.indexOf(u)];return c==u?r:r.toLowerCase()})};
+
+const vig=(t,k,d)=>{const s=[...L(k)].map(c=>A.indexOf(c));if(!s.length)throw"Key must contain letters";return sh(t,i=>d*s[i%s.length])};
+
+const minor=(m,i,j)=>m.filter((_,r)=>r!=i).map(r=>r.filter((_,c)=>c!=j));
+const det=m=>m.length==1?m[0][0]:m[0].reduce((s,v,j)=>s+(j%2?-1:1)*v*det(minor(m,0,j)),0);
+const inv=m=>{const n=m.length,dt=mod(det(m));let di=0;for(let x=1;x<26;x++)if(mod(dt*x)==1)di=x;
+if(!di)throw"Key matrix is not invertible mod 26 (det="+dt+")";if(n==1)return[[di]];
+return m.map((_,i)=>m.map((_,j)=>mod(di*((i+j)%2?-1:1)*det(minor(m,j,i)))))};
+const hill=(t,k,d)=>{const kk=[...L(k)].map(c=>A.indexOf(c)),n=Math.round(Math.sqrt(kk.length));
+if(!n||n*n!=kk.length)throw"Key length must be a perfect square (4, 9, 16...)";
+let m=[];for(let i=0;i<n;i++)m.push(kk.slice(i*n,i*n+n));if(d==-1)m=inv(m);
+const p=[...L(t)].map(c=>A.indexOf(c));while(p.length%n)p.push(23);let o="";
+for(let b=0;b<p.length;b+=n)for(let r=0;r<n;r++)o+=A[mod(m[r].reduce((s,v,c)=>s+v*p[b+c],0))];return o};
+
+const psq=k=>[...new Set((L(k).replace(/J/g,"I")+A.replace("J","")).split(""))];
+const play=(t,k,d)=>{const s=psq(k);let tx=L(t).replace(/J/g,"I"),p=[];
+if(d==1){let i=0;while(i<tx.length){const a=tx[i],b=tx[i+1];if(b===undefined){p.push(a+"X");i++}else if(a==b){p.push(a+(a=="X"?"Q":"X"));i++}else{p.push(a+b);i+=2}}}
+else{if(tx.length%2)throw"Ciphertext must have even length";for(let i=0;i<tx.length;i+=2)p.push(tx.slice(i,i+2))}
+return p.map(([a,b])=>{const x=s.indexOf(a),y=s.indexOf(b),ra=x/5|0,ca=x%5,rb=y/5|0,cb=y%5;
+if(ra==rb)return s[ra*5+mod(ca+d,5)]+s[rb*5+mod(cb+d,5)];
+if(ca==cb)return s[mod(ra+d,5)*5+ca]+s[mod(rb+d,5)*5+cb];
+return s[ra*5+cb]+s[rb*5+ca]}).join("")};
+
+const vern=(t,k,d)=>{if(!k)throw"Key is empty";const K=new TextEncoder().encode(k);
+let b;if(d==1)b=new TextEncoder().encode(t);else{const h=t.replace(/\s/g,"");if(!/^([0-9a-fA-F]{2})+$/.test(h))throw"Ciphertext must be hex";b=Uint8Array.from(h.match(/../g),x=>parseInt(x,16))}
+const r=b.map((x,i)=>x^K[i%K.length]);return d==1?[...r].map(x=>x.toString(16).padStart(2,"0")).join(""):new TextDecoder("utf-8",{fatal:true}).decode(r)};
+
+const otp=(t,k,d)=>{const p=L(t);if(!k&&d==1){k=rnd(p.length);document.getElementById("k").value=k}
+k=L(k);if(k.length!=p.length)throw"OTP key must be exactly as long as the text ("+p.length+" letters)";
+return[...p].map((c,i)=>A[mod(A.indexOf(c)+d*A.indexOf(k[i]))]).join("")};
+
+const rkey=k=>{let o;if(/[ ,]/.test(k.trim()))o=k.trim().split(/[ ,]+/).map(Number);else if(/^\d+$/.test(k))o=[...k].map(Number);
+else{const w=L(k);const r=[...w].map((_,i)=>i).sort((a,b)=>w[a]<w[b]?-1:w[a]>w[b]?1:a-b);o=Array(w.length);r.forEach((i,n)=>o[i]=n+1)}
+if(!o.length||[...o].sort((a,b)=>a-b).some((v,i)=>v!=i+1))throw"Key must be a permutation of 1..n";return o};
+const row=(t,k,d)=>{const o=rkey(k),n=o.length;let x=L(t);let out="";
+if(d==1){while(x.length%n)x+="X";for(let v=1;v<=n;v++){const c=o.indexOf(v);for(let r=0;r<x.length/n;r++)out+=x[r*n+c]}return out}
+if(x.length%n)throw"Ciphertext length must be a multiple of the key length";const R=x.length/n,g=Array(x.length);let p=0;
+for(let v=1;v<=n;v++){const c=o.indexOf(v);for(let r=0;r<R;r++)g[r*n+c]=x[p++]}return g.join("")};
+
+const rail=(t,k,d)=>{const R=parseInt(k);if(!(R>=1))throw"Rails must be >= 1";const s=t.replace(/\s/g,""),pat=[];let r=0,dr=1;
+for(let i=0;i<s.length;i++){pat.push(R==1?0:r);if(R>1){if(r==0)dr=1;else if(r==R-1)dr=-1;r+=dr}}
+const ord=[...Array(s.length).keys()].sort((a,b)=>pat[a]-pat[b]||a-b);
+if(d==1)return ord.map(i=>s[i]).join("");const o=[];ord.forEach((i,j)=>o[i]=s[j]);return o.join("")};
+
+const C={"Caesar":[caesar,"Shift number, e.g. 3"],"Monoalphabetic":[mono,"26 unique letters (blank = random when encrypting)"],
+"Vigenere":[vig,"Keyword"],"Hill":[hill,"n×n letters, e.g. GYBNQKURP"],"Playfair":[play,"Keyword (I/J merged)"],
+"Vernam":[vern,"Key text (XOR, output in hex)"],"One-Time Pad":[otp,"Same length as text (blank = random when encrypting)"],
+"Row Transposition":[row,"e.g. 4312567 or a keyword like ZEBRAS"],"Rail Fence":[rail,"Number of rails, e.g. 3"]};
+
+
+const ICON={"Caesar":"↻","Monoalphabetic":"⇄","Vigenere":"⌘","Hill":"▦","Playfair":"▣","Vernam":"⊕","One-Time Pad":"✦","Row Transposition":"☰","Rail Fence":"≋"};
+const DESC={"Caesar":"Shifts every letter by a fixed number of places.","Monoalphabetic":"Each letter is replaced by another using a 26-letter key.","Vigenere":"A repeating keyword gives a different Caesar shift per letter.","Hill":"Blocks of letters are multiplied by a key matrix (mod 26).","Playfair":"Encrypts pairs of letters using a 5x5 key square.","Vernam":"XOR of the message with the key. Output is shown in hex.","One-Time Pad":"Random key as long as the message, used only once.","Row Transposition":"Writes text in rows, then reads columns in key order.","Rail Fence":"Writes text in a zig-zag over N rails, then reads row by row."};
+const SKEY={"Caesar":"3","Monoalphabetic":"","Vigenere":"LEMON","Hill":"GYBNQKURP","Playfair":"MONARCHY","Vernam":"KEY","One-Time Pad":"","Row Transposition":"4312567","Rail Fence":"3"};
+const SAMPLES=["Attack the castle at dawn","Meet me at the library at noon","Information security is fun","The quick brown fox jumps over the lazy dog","Hello World","Communication security assignment","Never reveal your secret key","Send reinforcements immediately"];
+const INFO={
+"Caesar":{kt:"Numbers only",kf:"One integer, e.g. 3 (negative or larger than 25 also works, it wraps mod 26). Letters are rejected.",inv:"Julius Caesar (Roman general)",yr:"c. 50 BC (Suetonius records a shift of 3)",dis:"Disputed/unclear: Caesar is the first recorded user, but older substitution ciphers existed.",notes:"Monoalphabetic substitution with a fixed shift. Only 25 useful keys, so brute force is trivial; also falls to frequency analysis. Special case ROT13 (shift 13) is self-inverse.",sp:"Simplest cipher: the whole key is one number."},
+"Monoalphabetic":{kt:"Letters only",kf:"Exactly 26 different letters, a permutation of A-Z (blank = random key when encrypting).",inv:"No single inventor (ancient). Al-Kindi described how to break it",yr:"Ancient; Al-Kindi's cryptanalysis manuscript c. 850 AD",dis:"Origins are unknown. Al-Kindi gets credit for frequency analysis, not for inventing the cipher.",notes:"Keyspace is 26! (about 4x10^26), too big to brute force, yet it is broken by frequency analysis because letter statistics survive substitution.",sp:"Huge keyspace but no diffusion: each plaintext letter always maps to the same ciphertext letter."},
+"Vigenere":{kt:"Letters only",kf:"A keyword of one or more letters, e.g. LEMON. Non-letters in the key are ignored; the key repeats along the text.",inv:"Giovan Battista Bellaso (cipher); Blaise de Vigenere (autokey, name)",yr:"1553 (Bellaso); 1586 (Vigenere's treatise)",dis:"Disputed: named after Vigenere by 19th-century misattribution. Bellaso published it first; Vigenere described a different, stronger autokey cipher.",notes:"Polyalphabetic: a series of Caesar shifts chosen by the keyword. Called le chiffre indechiffrable. Broken by Kasiski examination (published 1863) and the index of coincidence (Friedman, 1920s).",sp:"Same letter can encrypt to different letters, which flattens frequency counts."},
+"Hill":{kt:"Letters only",kf:"n x n letters read row by row: 4 letters (2x2), 9 (3x3), 16... e.g. GYBNQKURP. Matrix must be invertible mod 26 (determinant coprime with 26), otherwise you get an error. Text is padded with X.",inv:"Lester S. Hill (mathematician)",yr:"1929 (American Mathematical Monthly)",dis:"",notes:"Polygraphic cipher built on linear algebra: each block of n letters is multiplied by the key matrix mod 26. Resists simple frequency analysis, but it is linear, so a known-plaintext attack recovers the key easily.",sp:"First practical cipher that works on more than 3 letters at once; uses matrix multiplication and inversion."},
+"Playfair":{kt:"Letters only",kf:"A keyword, e.g. MONARCHY. Non-letters are ignored; J is merged into I. Repeated pairs get an X inserted.",inv:"Charles Wheatstone (named after Lord Playfair)",yr:"1854",dis:"Name is misleading: Wheatstone invented it, Lord Playfair promoted it.",notes:"First literal digram (letter pair) substitution cipher, using a 5x5 key square. Used by British forces in the Boer War and WWI, and in WWII. Needs far more ciphertext to break than simple substitution, but is still breakable by digram analysis.",sp:"Encrypts pairs of letters, so there are 600+ possible pairs instead of 26 letters."},
+"Vernam":{kt:"Letters, numbers and symbols (any text)",kf:"Any non-empty text; it repeats if shorter than the message. Output is hex, and decrypting expects that hex.",inv:"Gilbert S. Vernam (AT&T engineer)",yr:"1917 (invented); US Patent 1,310,719 granted 1919",dis:"Name is used two ways: Vernam cipher means XOR with a (repeating) key. With a truly random, one-use, full-length key it becomes the One-Time Pad (see that cipher).",notes:"Stream cipher: bitwise XOR of message and key. Here the key repeats, so it is NOT unbreakable (like a repeating-key XOR / Vigenere on bits). Encrypt and decrypt are the same operation.",sp:"Works on bytes/bits, not on the 26-letter alphabet."},
+"One-Time Pad":{kt:"Letters only",kf:"Random letters, exactly as many as the message letters (blank = random key when encrypting). Never reuse a key.",inv:"Frank Miller (first described); Gilbert Vernam and Joseph Mauborgne (modern form)",yr:"1882 (Miller); 1917-1919 (Vernam/Mauborgne); proof by Shannon 1945, published 1949",dis:"Disputed: long credited to Vernam and Mauborgne, but Frank Miller described the system in 1882 (rediscovered much later). Shannon proved its perfect secrecy; Kotelnikov proved it independently.",notes:"Perfect secrecy if the key is truly random, as long as the message, kept secret and used once. Key reuse breaks it. Key distribution is the practical problem.",sp:"The only cipher here with a proven information-theoretic security."},
+"Row Transposition":{kt:"Numbers or letters (both accepted)",kf:"A permutation of 1..n such as 4312567 (use spaces or commas if n > 9), or a keyword like ZEBRAS (letters ranked alphabetically, ties left to right). Text is padded with X.",inv:"No known single inventor",yr:"Used widely by WWI and WWII; the idea goes back to the scytale of ancient Greece",dis:"Unknown origin. Attribution to specific people or dates would be a guess.",notes:"Transposition: letters keep their identity but change position, so frequency analysis shows normal letter frequencies. Double transposition was used as a field cipher (WWI and WWII) and is much harder to break.",sp:"Rearranges letters instead of replacing them."},
+"Rail Fence":{kt:"Numbers only",kf:"One whole number of rails, 1 or more, e.g. 3. Spaces are removed.",inv:"No known single inventor",yr:"Unknown (resembles the ancient scytale idea)",dis:"Unknown origin. Popular claims of Civil War use are not well sourced.",notes:"Transposition cipher: write the text in a zig-zag over n rails, read off row by row. Very small keyspace (n is below the text length), so it is easily broken by trying every n.",sp:"Simplest transposition: the key is just a count."}};
+const $=id=>document.getElementById(id);
+if(typeof document!=="undefined"&&document.getElementById("bg")){
+let cur="Caesar",d=1;
+const nav=$("nav"),btns={};
+Object.keys(C).forEach(n=>{const b=document.createElement("button");b.className="nav";b.innerHTML="<i>"+ICON[n]+"</i>"+n;b.onclick=()=>pick(n);btns[n]=b;nav.appendChild(b)});
+const say=(m,ok)=>{$("st").textContent=m;$("st").style.color=ok?"var(--ok)":"var(--err)"};
+const clearOut=()=>{$("out").innerHTML="";$("viz").innerHTML=""};
+function info(n){const i=INFO[n],e=x=>x?x:"";let h='<h3>ABOUT THIS CIPHER</h3><table>';
+const r=(a,b)=>b?'<tr><td>'+a+'</td><td>'+b+'</td></tr>':"";
+h+=r("Key type",'<span class="tag">'+i.kt+'</span>'+i.kf)+r("Inventor",i.inv)+r("Year",i.yr)+r("Distinguishing",i.sp)+r("Academic notes",i.notes)+r("Attribution",i.dis?'<span class="dis">'+i.dis+'</span>':"");
+$("info").innerHTML=h+"</table>"}
+function pick(n){info(n);cur=n;for(const x in btns)btns[x].classList.toggle("on",x===n);$("ti").textContent=ICON[n]+"  "+n;$("de").textContent=DESC[n];$("h").textContent=C[n][1];say("",1);clearOut();idle()}
+function setMode(e){d=e?1:-1;$("be").classList.toggle("on",e);$("bd").classList.toggle("on",!e)}
+$("be").onclick=()=>setMode(true);$("bd").onclick=()=>setMode(false);
+function show(s){const o=$("out");o.innerHTML="";[...s].forEach((ch,i)=>{const sp=document.createElement("span");sp.textContent=ch===" "?"\u00a0":ch;sp.style.animationDelay=Math.min(i*22,1400)+"ms";o.appendChild(sp)})}
+function go(){$("viz").innerHTML="";let k=$("k").value.trim();
+try{if(cur=="Monoalphabetic"&&!k&&d==1){k=[...A].sort(()=>Math.random()-.5).join("");$("k").value=k}
+if(cur=="One-Time Pad"&&!k&&d==1){}
+const r=C[cur][0]($("t").value,k,d);show(r);say("Done ✓",1);viz(k,r)}catch(e){$("out").innerHTML="";say("Error: "+(e.message||e),0)}}
+$("go").onclick=go;
+document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="Enter"){e.preventDefault();go()}});
+$("ex").onclick=()=>{const ch=SAMPLES.filter(x=>x!==$("t").value.trim());let t=ch[Math.floor(Math.random()*ch.length)],k=SKEY[cur];
+if(cur=="Monoalphabetic")k=[...A].sort(()=>Math.random()-.5).join("");if(cur=="One-Time Pad")k=rnd(L(t).length);
+try{if(d==-1)t=C[cur][0](t,k,1);$("t").value=t;$("k").value=k;clearOut();say("Example loaded, press Run",1)}catch(e){say("Error: "+(e.message||e),0)}};
+$("cp").onclick=()=>{const t=$("out").textContent.replace(/\u00a0/g," ");const f=()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();say("Copied ✓",1)};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>say("Copied ✓",1),f):f()};
+$("sw").onclick=()=>{$("t").value=$("out").textContent.replace(/\u00a0/g," ")};
+$("cl").onclick=()=>{$("t").value="";$("k").value="";clearOut();say("",1)};
+function idle(){if(cur=="Caesar")wheel(parseInt($("k").value)||3);else if(cur=="Playfair")pf($("k").value||"MONARCHY",[])}
+function wheel(s){s=mod(s,26);let h='<svg width="340" height="340" viewBox="-170 -170 340 340"><circle r="160" fill="rgba(0,0,0,.3)" stroke="rgba(255,255,255,.15)"/>';
+for(let i=0;i<26;i++){const a=i*2*Math.PI/26-Math.PI/2;h+=`<text x="${Math.cos(a)*140}" y="${Math.sin(a)*140+5}" fill="#e8ecff" font-size="15" font-weight="700" text-anchor="middle" font-family="Consolas">${A[i]}</text>`}
+h+='<g id="rot" style="transition:transform 1s cubic-bezier(.2,1.4,.4,1)"><circle r="112" fill="rgba(110,168,255,.08)" stroke="#6ea8ff"/>';
+for(let i=0;i<26;i++){const a=i*2*Math.PI/26-Math.PI/2,x=Math.cos(a)*92,y=Math.sin(a)*92;h+=`<text x="${x}" y="${y+5}" fill="#2ee6c5" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas" transform="rotate(${i*360/26} ${x} ${y+5})">${A[i]}</text>`}
+h+=`</g><text y="8" fill="#b46bff" font-size="24" font-weight="700" text-anchor="middle">+${s}</text></svg>`;$("viz").innerHTML=h;
+const g=$("rot");g.style.transform="rotate(0deg)";setTimeout(()=>g.style.transform=`rotate(${s*360/26}deg)`,60)}
+function pf(k,hl){const sq=psq(k);const kl=new Set(L(k).replace(/J/g,"I"));let h='<div class="grid5">';sq.forEach(c=>h+=`<div class="cell ${kl.has(c)?"k":""}" data-c="${c}">${c}</div>`);$("viz").innerHTML=h+"</div>";
+let i=0;const cells=[...$("viz").querySelectorAll(".cell")];(function step(){cells.forEach(c=>c.classList.remove("hl"));if(i>=hl.length)return;cells.filter(c=>c.dataset.c===hl[i]).forEach(c=>c.classList.add("hl"));i++;setTimeout(step,260)})()}
+function pat(n,R){const p=[];let r=0,dr=1;for(let i=0;i<n;i++){p.push(R==1?0:r);if(R>1){if(r==0)dr=1;else if(r==R-1)dr=-1;r+=dr}}return p}
+function viz(k,r){const v=$("viz");
+if(cur=="Caesar")wheel(parseInt(k)||0);
+else if(cur=="Playfair")pf(k,[...r]);
+else if(cur=="Rail Fence"){const R=parseInt(k),s=(d==1?$("t").value:r).replace(/\s/g,""),p=pat(s.length,R);let h='<div class="rail">';for(let q=0;q<R;q++){h+="<div>";[...s].forEach((c,i)=>h+=`<b class="${p[i]===q?"f":""}" style="animation-delay:${i*40}ms">${p[i]===q?c:""}</b>`);h+="</div>"}v.innerHTML=h+"</div>"}
+else if(cur=="Row Transposition"){const o=rkey(k),n=o.length;let s=d==1?L($("t").value):r;if(d==1)while(s.length%n)s+="X";let h='<div class="mono"><div>'+o.map(x=>"<b>"+x+"</b>").join(" ")+"</div>";for(let i=0;i<s.length;i+=n)h+="<div>"+[...s.slice(i,i+n)].join(" ")+"</div>";v.innerHTML=h+"</div>"}
+else if(cur=="Vigenere"){const kk=L(k),tt=[...$("t").value].filter(c=>/[a-z]/i.test(c)).map(c=>c.toUpperCase());v.innerHTML='<div class="mono"><div>'+tt.join(" ")+"</div><div><b>"+tt.map((_,i)=>kk[i%kk.length]).join(" ")+"</b></div></div>"}
+else v.innerHTML=""}
+$("k").addEventListener("input",()=>{if(!$("viz").querySelector(".hl")&&!$("out").textContent)idle()});
+pick("Caesar");
+const cv=$("bg"),x=cv.getContext("2d");let W,H,P=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=Array.from({length:Math.floor(W*H/22000)},()=>({x:Math.random()*W,y:Math.random()*H,v:.2+Math.random()*.6,c:A[Math.floor(Math.random()*26)],s:12+Math.random()*16}))}
+rs();addEventListener("resize",rs);
+(function f(){x.clearRect(0,0,W,H);P.forEach(p=>{p.y+=p.v;if(p.y>H+20){p.y=-20;p.x=Math.random()*W;p.c=A[Math.floor(Math.random()*26)]}x.font=p.s+"px Consolas";x.fillStyle=`rgba(110,168,255,${.05+p.v*.12})`;x.fillText(p.c,p.x,p.y)});requestAnimationFrame(f)})();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
